@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SINGULARITY AI HIT MACHINE</title>
+
+<style>
+body{background:#0f172a;color:white;font-family:sans-serif;padding:20px}
+.app{max-width:1100px;margin:auto;background:#1e293b;padding:25px;border-radius:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,button{padding:10px;border-radius:8px;border:none}
+button{cursor:pointer;font-weight:bold}
+.random{background:#ff9800}
+.generate{background:linear-gradient(45deg,#00ff88,#00aa66)}
+.output{background:#00000055;padding:15px;margin-top:10px;white-space:pre-wrap}
+h1{color:#00ff88}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<h1>🔥 SINGULARITY AI HIT MACHINE</h1>
+
+<div class="grid">
+<select id="artistSel"></select>
+<select id="styleSel"></select>
+<select id="writerStyleSel"></select>
+<select id="writerNameSel"></select>
+<select id="prodStyleSel"></select>
+<select id="prodNameSel"></select>
+<select id="hitSongSel"></select>
+</div>
+
+<button class="random" onclick="randomizeAll()">🔥 Random Hit</button>
+<button class="generate" onclick="generateAll()">🎼 Generate GLOBAL HIT</button>
+
+<h3>Prompt</h3>
+<div class="output" id="promptOutput"></div>
+
+<h3>Lyrics</h3>
+<div class="output" id="lyricsOutput"></div>
+
+</div>
+
+<script>
+
+// ===== ARTISTS (ครบตาม DB) =====
+const artists = [
+"Elvis Presley","The Beatles","Queen","Michael Jackson","Madonna","Whitney Houston","Elton John","David Bowie","Prince","The Rolling Stones",
+"Pink Floyd","Led Zeppelin","Stevie Wonder","Aretha Franklin","Bob Marley","Bruce Springsteen","U2","ABBA","Fleetwood Mac","Bob Dylan",
+"The Carpenters","Bee Gees","John Denver","Carole King","James Taylor","Eagles","Wham!","Spandau Ballet","Paul Young",
+"Billy Joel","Donna Summer","Kool & The Gang","Diana Ross","Tina Turner","Phil Collins","Bryan Adams","Tears for Fears","The Cure","Depeche Mode","Hall & Oates",
+"Backstreet Boys","Celine Dion","Mariah Carey","Britney Spears","Justin Timberlake","Beyoncé","Rihanna","Lady Gaga","Katy Perry","P!nk",
+"Usher","Alicia Keys","Shakira","Christina Aguilera","Spice Girls","Destiny's Child","TLC","Jennifer Lopez","Gwen Stefani","George Michael",
+"Taylor Swift","Ed Sheeran","Adele","The Weeknd","Billie Eilish","Bruno Mars","Dua Lipa","Ariana Grande","Justin Bieber","Harry Styles",
+"Olivia Rodrigo","Shawn Mendes","Miley Cyrus","Selena Gomez","Sam Smith","Charlie Puth","Lana Del Rey","Lorde","Sia","Zayn",
+"Eminem","Drake","Post Malone","Jay-Z","Kanye West","Snoop Dogg","Kendrick Lamar","Travis Scott","Nicki Minaj","Cardi B",
+"Doja Cat","Megan Thee Stallion","J. Cole","Tyler, The Creator","Outkast","50 Cent","Lil Wayne","Future","ASAP Rocky","Mac Miller",
+"Nirvana","Coldplay","Maroon 5","Red Hot Chili Peppers","Green Day","Linkin Park","Imagine Dragons","Twenty One Pilots","The Killers","Arctic Monkeys",
+"Radiohead","Oasis","Blur","Foo Fighters","Guns N' Roses","Metallica","AC/DC","Aerosmith","Bon Jovi","The Police",
+"Calvin Harris","David Guetta","Avicii","Daft Punk","The Chainsmokers","Skrillex","Zedd","Martin Garrix","Tiësto","Marshmello",
+"BTS","BLACKPINK","Bad Bunny","J Balvin","Rosalía","Luis Fonsi","Daddy Yankee","Maluma","Ricky Martin","Enrique Iglesias",
+"SZA","Frank Ocean","John Mayer","Hozier","Lewis Capaldi"
+];
+
+// ===== STYLES =====
+const styles = ["Pop","Rock","EDM","Hip-Hop","R&B","Soul","K-Pop","Latin Pop"];
+
+// ===== WRITERS =====
+const writers = ["Emotional Pop","Hook-Based Hit","Storytelling Ballad","Dark Minimal","Romantic Pop"];
+
+// ===== WRITER NAMES =====
+const writerNames = ["Max Martin","Taylor Swift","Ed Sheeran","Finneas","Ryan Tedder"];
+
+// ===== PRODUCERS =====
+const producers = ["Modern Clean","EDM Festival","Cinematic","Lo-Fi","80s Retro"];
+
+// ===== PRODUCER NAMES =====
+const producerNames = ["Max Martin","Finneas","Metro Boomin","Jack Antonoff"];
+
+// ===== HIT SONGS (ขนาดใหญ่จริง) =====
+const hitSongs = [
+"Bohemian Rhapsody - Queen","Imagine - John Lennon","Hey Jude - The Beatles","Let It Be - The Beatles","Yesterday - The Beatles",
+"Hotel California - Eagles","Stairway to Heaven - Led Zeppelin","Like a Rolling Stone - Bob Dylan","Respect - Aretha Franklin",
+"Good Vibrations - The Beach Boys","Jailhouse Rock - Elvis Presley","Hound Dog - Elvis Presley","Johnny B. Goode - Chuck Berry",
+"Smells Like Teen Spirit - Nirvana","Wonderwall - Oasis","Creep - Radiohead","Lose Yourself - Eminem",
+"Billie Jean - Michael Jackson","Thriller - Michael Jackson","Like a Prayer - Madonna",
+"I Wanna Dance with Somebody - Whitney Houston","Sweet Child O' Mine - Guns N' Roses",
+"Every Breath You Take - The Police","With or Without You - U2","Take On Me - a-ha",
+"Don't Stop Believin' - Journey","Africa - Toto","Careless Whisper - George Michael",
+"Shape of You - Ed Sheeran","Blinding Lights - The Weeknd","Uptown Funk - Bruno Mars",
+"Rolling in the Deep - Adele","Bad Romance - Lady Gaga","Poker Face - Lady Gaga",
+"Single Ladies - Beyoncé","Umbrella - Rihanna","Hotline Bling - Drake",
+"God's Plan - Drake","Rockstar - Post Malone","HUMBLE. - Kendrick Lamar",
+"Closer - The Chainsmokers","Wake Me Up - Avicii","Titanium - David Guetta",
+"Levitating - Dua Lipa","bad guy - Billie Eilish","drivers license - Olivia Rodrigo",
+"Dynamite - BTS","DDU-DU DDU-DU - BLACKPINK","Despacito - Luis Fonsi",
+"Mi Gente - J Balvin","Tití Me Preguntó - Bad Bunny"
+// // ===== CLASSIC LEGENDS =====
+"Bohemian Rhapsody - Queen","Imagine - John Lennon","Hey Jude - The Beatles","Let It Be - The Beatles","Yesterday - The Beatles",
+"Hotel California - Eagles","Stairway to Heaven - Led Zeppelin","Like a Rolling Stone - Bob Dylan","Respect - Aretha Franklin",
+"Good Vibrations - The Beach Boys","Jailhouse Rock - Elvis Presley","Hound Dog - Elvis Presley","Johnny B. Goode - Chuck Berry",
+"Tutti Frutti - Little Richard","Stand By Me - Ben E. King","What'd I Say - Ray Charles",
+"My Girl - The Temptations","Ain't No Mountain High Enough - Marvin Gaye",
+"Superstition - Stevie Wonder","Isn't She Lovely - Stevie Wonder","Let's Stay Together - Al Green",
+"Lean on Me - Bill Withers","What's Going On - Marvin Gaye",
+"Sweet Home Alabama - Lynyrd Skynyrd","Free Bird - Lynyrd Skynyrd",
+"Dream On - Aerosmith","Walk This Way - Aerosmith",
+"Layla - Derek and the Dominos","Sunshine of Your Love - Cream",
+"Sultans of Swing - Dire Straits","Go Your Own Way - Fleetwood Mac",
+"Dreams - Fleetwood Mac","Rhiannon - Fleetwood Mac",
+"Dancing Queen - ABBA","Mamma Mia - ABBA","Stayin' Alive - Bee Gees",
+"Night Fever - Bee Gees","September - Earth, Wind & Fire",
+"I Will Survive - Gloria Gaynor","Le Freak - Chic",
+
+// ===== 80s =====
+"Billie Jean - Michael Jackson","Thriller - Michael Jackson","Beat It - Michael Jackson",
+"Like a Virgin - Madonna","Like a Prayer - Madonna",
+"Purple Rain - Prince","When Doves Cry - Prince",
+"I Wanna Dance with Somebody - Whitney Houston",
+"Every Breath You Take - The Police","With or Without You - U2",
+"Take On Me - a-ha","Sweet Dreams - Eurythmics",
+"Tainted Love - Soft Cell","Careless Whisper - George Michael",
+"Africa - Toto","Time After Time - Cyndi Lauper",
+"Dancing in the Dark - Bruce Springsteen",
+"Jump - Van Halen","Eye of the Tiger - Survivor",
+"Don't Stop Believin' - Journey","Under Pressure - Queen",
+"Total Eclipse of the Heart - Bonnie Tyler",
+
+// ===== 90s =====
+"Smells Like Teen Spirit - Nirvana","Come As You Are - Nirvana",
+"Wonderwall - Oasis","Don't Look Back in Anger - Oasis",
+"Creep - Radiohead","Karma Police - Radiohead",
+"Black Hole Sun - Soundgarden",
+"Under the Bridge - Red Hot Chili Peppers","Californication - RHCP",
+"Basket Case - Green Day","Good Riddance - Green Day",
+"Everlong - Foo Fighters",
+"All the Small Things - Blink-182",
+"I Will Always Love You - Whitney Houston",
+"My Heart Will Go On - Celine Dion",
+"No Scrubs - TLC","Say My Name - Destiny's Child",
+"I Want It That Way - Backstreet Boys",
+"Bye Bye Bye - NSYNC","Wannabe - Spice Girls",
+"...Baby One More Time - Britney Spears",
+"Genie in a Bottle - Christina Aguilera",
+"Livin' la Vida Loca - Ricky Martin",
+"California Love - 2Pac","Juicy - Notorious B.I.G.",
+"Still D.R.E. - Dr. Dre","Gin and Juice - Snoop Dogg",
+"My Name Is - Eminem",
+
+// ===== 2000s =====
+"Crazy in Love - Beyoncé","Single Ladies - Beyoncé",
+"Umbrella - Rihanna","Don't Stop the Music - Rihanna",
+"Bad Romance - Lady Gaga","Poker Face - Lady Gaga",
+"I Kissed a Girl - Katy Perry",
+"Hips Don't Lie - Shakira",
+"Lose Yourself - Eminem",
+"In da Club - 50 Cent",
+"Stronger - Kanye West","Gold Digger - Kanye West",
+"Yellow - Coldplay","Clocks - Coldplay","Fix You - Coldplay",
+"Viva La Vida - Coldplay",
+"In the End - Linkin Park","Numb - Linkin Park",
+"Mr. Brightside - The Killers",
+"American Idiot - Green Day",
+"SexyBack - Justin Timberlake",
+"Yeah! - Usher",
+"Fallin' - Alicia Keys",
+"I Gotta Feeling - Black Eyed Peas",
+"This Love - Maroon 5",
+"Toxic - Britney Spears",
+"Feel Good Inc. - Gorillaz",
+"One More Time - Daft Punk",
+"Seven Nation Army - The White Stripes",
+
+// ===== 2010s =====
+"Shape of You - Ed Sheeran","Thinking Out Loud - Ed Sheeran",
+"Perfect - Ed Sheeran",
+"Rolling in the Deep - Adele","Someone Like You - Adele",
+"Hello - Adele",
+"Uptown Funk - Bruno Mars","Just The Way You Are - Bruno Mars",
+"Locked Out of Heaven - Bruno Mars",
+"Blinding Lights - The Weeknd","Starboy - The Weeknd",
+"Can't Feel My Face - The Weeknd",
+"Sorry - Justin Bieber","Love Yourself - Justin Bieber",
+"thank u next - Ariana Grande","7 rings - Ariana Grande",
+"Levitating - Dua Lipa","Don't Start Now - Dua Lipa",
+"New Rules - Dua Lipa",
+"bad guy - Billie Eilish","Happier Than Ever - Billie Eilish",
+"drivers license - Olivia Rodrigo","good 4 u - Olivia Rodrigo",
+"God's Plan - Drake","Hotline Bling - Drake",
+"Rockstar - Post Malone","Circles - Post Malone",
+"HUMBLE - Kendrick Lamar",
+"SICKO MODE - Travis Scott",
+"Bodak Yellow - Cardi B",
+"Closer - The Chainsmokers",
+"Wake Me Up - Avicii","Levels - Avicii",
+"Titanium - David Guetta",
+"Clarity - Zedd",
+
+// ===== GLOBAL / KPOP / LATIN =====
+"Dynamite - BTS","Butter - BTS",
+"DDU-DU DDU-DU - BLACKPINK",
+"Kill This Love - BLACKPINK",
+"Despacito - Luis Fonsi",
+"Mi Gente - J Balvin",
+"Tití Me Preguntó - Bad Bunny",
+"Con Altura - Rosalía",
+"Gasolina - Daddy Yankee"
+];
+
+// ===== Populate =====
+function populate(id,data){
+const el=document.getElementById(id);
+data.forEach(v=>{
+const o=document.createElement("option");
+o.value=v;
+o.textContent=v;
+el.appendChild(o);
+});
+}
+
+populate("artistSel",artists);
+populate("styleSel",styles);
+populate("writerStyleSel",writers);
+populate("writerNameSel",writerNames);
+populate("prodStyleSel",producers);
+populate("prodNameSel",producerNames);
+populate("hitSongSel",hitSongs);
+
+// ===== RANDOM =====
+function randomizeAll(){
+artistSel.selectedIndex=Math.floor(Math.random()*artists.length);
+styleSel.selectedIndex=Math.floor(Math.random()*styles.length);
+writerStyleSel.selectedIndex=Math.floor(Math.random()*writers.length);
+writerNameSel.selectedIndex=Math.floor(Math.random()*writerNames.length);
+prodStyleSel.selectedIndex=Math.floor(Math.random()*producers.length);
+prodNameSel.selectedIndex=Math.floor(Math.random()*producerNames.length);
+hitSongSel.selectedIndex=Math.floor(Math.random()*hitSongs.length);
+}
+
+// ===== PROMPT =====
+function generatePrompt(){
+return `[Style: ${styleSel.value}, ${prodStyleSel.value}]
+[Influence: ${artistSel.value} x ${prodNameSel.value}]
+[Lyrics DNA: ${writerStyleSel.value} by ${writerNameSel.value}]
+[Structure: Inspired by ${hitSongSel.value}]
+[Quality: GLOBAL HIT, VIRAL HOOK, SPOTIFY TOP 10]`;
+}
+
+// ===== HIT MACHINE LYRICS =====
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+function generateLyrics(){
+
+const hook=[
+"we're on fire, taking higher",
+"can't deny it, you're my desire",
+"light it up, we own the night",
+"hearts collide, electrified"
+];
+
+return `
+[Verse]
+We were shadows in the night
+Now we're dancing in the light
+Feel the rhythm, feel the spark
+Burning bright inside the dark
+
+[Pre-Chorus]
+Hold me close, don't let go
+This is something we both know
+
+[Chorus]
+${pick(hook)}
+${pick(hook)}
+We go up, we don't come down
+Lost in love, spinning round
+
+[Bridge]
+No fear, no doubt tonight
+Everything just feels so right
+
+[Final Chorus]
+${pick(hook)}
+${pick(hook)}
+`;
+}
+
+// ===== MAIN =====
+function generateAll(){
+promptOutput.innerText=generatePrompt();
+lyricsOutput.innerText=generateLyrics();
+}
+
+</script>
+
+</body>
+</html>
